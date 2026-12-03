@@ -13,7 +13,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calmo, confiante, premium; professor que ensina com método
    IDEA: o quadro-negro que vira cena: pontos de giz formam superfícies matemáticas e terminam no monograma ΣB
@@ -45,6 +45,13 @@ p{margin:0;text-wrap:pretty}
 .light{background:var(--paper);color:var(--ink)}
 .yel{background:var(--y);color:var(--ink)}
 
+/* um mundo só: canvas fixo atrás da página inteira, fundo que muda de cor sem cortes */
+#world{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+main,footer{position:relative;z-index:1}
+main>section{background:transparent!important}
+body{transition:none}
+.stage{will-change:opacity}
+
 /* header */
 .hd{position:fixed;inset:0 0 auto;z-index:50;height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(4vw,18px);transition:transform .35s ease,background-color .35s ease,color .35s ease}
 .hd.hide{transform:translateY(-100%)}
@@ -61,7 +68,7 @@ p{margin:0;text-wrap:pretty}
 .scrolly{position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .stage canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-#s1{height:520vh}#s2{height:340vh}#s3{height:380vh}
+#s1{height:340vh}#s2{height:280vh}#s3{height:320vh}
 .caps{position:absolute;inset:0;pointer-events:none}
 .cap{position:absolute;left:max(5vw,18px);right:max(5vw,18px);bottom:clamp(56px,10vh,120px);max-width:720px;opacity:0;transform:translateY(24px);will-change:opacity,transform}
 .cap.on{pointer-events:auto}
@@ -98,25 +105,75 @@ p{margin:0;text-wrap:pretty}
 .dot{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(253,252,249,.25);background:transparent;color:var(--paper);font:500 14px/1 var(--fh);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
 .dot.on{background:var(--y);color:var(--ink);border-color:var(--y)}
 
-/* quem é */
-.who{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,96px);align-items:center}
-.photo{position:relative;aspect-ratio:1/1.05;border-radius:32px;background:var(--y);overflow:hidden}
-.photo img{position:absolute;inset:auto 0 0 0;width:100%;height:auto}
-.photo .mono{position:absolute;top:22px;left:22px;width:62px;height:auto;opacity:.9}
-.who .txt{display:grid;gap:20px}
-.who .txt p{color:var(--mut);font-size:17px}
-.who h2{font-size:clamp(30px,3.8vw,48px)}
-.schools{margin-top:clamp(56px,7vw,96px);padding-top:28px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline}
-.schools span{font:500 clamp(18px,2vw,24px)/1.2 var(--fh);letter-spacing:-.03em}
-.schools small{font:600 12px/1 var(--fh);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);width:100%}
-@media(max-width:760px){.who{grid-template-columns:1fr}.photo{max-width:420px}}
+/* cena 4: time-lapse do quadro */
+#s4{height:420vh}
+#s4 .stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,80px);align-items:center;padding:96px max(5vw,18px) 56px}
+.tl-txt{display:grid;gap:clamp(16px,2.6vh,26px)}
+.tl-txt .step{border-left-color:rgba(253,252,249,.14)}
+.tl-txt .step.on{border-color:var(--y)}
+.tl-txt .step p{color:rgba(253,252,249,.66)}
+.tl-pic{position:relative;justify-self:end;width:min(100%,620px);aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:#1a1714;box-shadow:0 50px 100px -50px rgba(0,0,0,.9)}
+.tl-zoom{position:absolute;inset:0;transform-origin:50% 40%;will-change:transform}
+.tl-zoom img,.tl-zoom svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tl-zoom svg text{font-family:"Caveat",cursive;font-weight:600;fill:#FFF8E6}
+.tl-zoom svg .ln{fill:none;stroke:#FFF8E6;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.tl-zoom svg .hl{stroke:#FBCB03;stroke-width:3.6}
+.tl-day{position:absolute;left:18px;bottom:18px;padding:10px 14px;border-radius:999px;background:rgba(17,15,14,.72);backdrop-filter:blur(8px);font:500 14px/1 var(--fh);color:var(--paper)}
+.tl-day b{font-weight:600;color:var(--y)}
+@media(max-width:860px){
+  #s4 .stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding-top:80px;gap:18px}
+  .tl-pic{order:-1;justify-self:center;width:auto;height:100%;max-height:100%;max-width:100%}
+  .tl-txt h2{font-size:28px}
+  .tl-txt .kick,.tl-txt>p{display:none}
+  .tl-txt .step:not(.on){display:none}
+}
+@media (prefers-reduced-motion:reduce){#s4{height:auto}.tl-pic{height:auto}}
 
-/* depoimentos */
-.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin-top:48px}
-.q{background:var(--ink);color:var(--paper);border-radius:24px;padding:clamp(24px,3vw,36px);display:flex;flex-direction:column;gap:28px;justify-content:space-between;min-height:240px}
-.q blockquote{margin:0;font:500 clamp(19px,1.7vw,23px)/1.3 var(--fh);letter-spacing:-.025em}
+/* cena 5: quem é (texto que acende palavra por palavra + colégios andando de lado) */
+#quem{height:300vh}
+#quem .stage{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-template-rows:minmax(0,1fr) auto;gap:clamp(20px,3vw,48px) clamp(28px,5vw,88px);align-items:center;padding:104px max(5vw,18px) 40px}
+.who-pic{position:relative;aspect-ratio:1/1.08;width:100%;max-height:calc(100svh - 300px);border-radius:32px;background:var(--y);overflow:hidden;justify-self:start}
+.who-pic img.p{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;will-change:transform}
+.who-pic .mono{position:absolute;top:20px;left:20px;width:56px;height:auto;opacity:.9}
+.who-txt .kick{display:block;margin-bottom:20px}
+.reveal{font:500 clamp(24px,3.1vw,44px)/1.14 var(--fh);letter-spacing:-.035em;margin:0;text-wrap:pretty}
+.reveal span{opacity:.14;transition:opacity .25s linear}
+.reveal span.lit{opacity:1}
+.who-txt .btn{margin-top:28px}
+.track-wrap{grid-column:1/-1;overflow:hidden;border-top:1px solid var(--line);padding-top:18px;margin:0 calc(-1 * max(5vw,18px));padding-inline:max(5vw,18px)}
+.track-wrap small{display:block;font:600 12px/1 var(--fh);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-bottom:12px}
+.schools-track{display:flex;gap:clamp(28px,4vw,64px);white-space:nowrap;will-change:transform}
+.schools-track span{flex:none;font:500 clamp(30px,5vw,72px)/1 var(--fh);letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px var(--ink)}
+.schools-track span.on{color:var(--ink)}
+@media(max-width:860px){
+  #quem .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding-top:84px;gap:16px;align-items:start}
+  .who-pic{width:auto;height:min(30svh,260px);max-height:none;aspect-ratio:1/1.08}
+  .who-txt .btn{display:none}
+}
+
+/* cena 6: depoimentos andando de lado */
+#depo{height:320vh}
+#depo .stage{display:flex;flex-direction:column;justify-content:center;gap:clamp(28px,5vh,56px);padding:96px 0 56px}
+#depo .head{padding:0 max(5vw,18px);display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+#depo .head p{max-width:360px;color:rgba(17,15,14,.72)}
+.q-track{display:flex;gap:clamp(16px,2vw,28px);padding:0 max(5vw,18px);width:max-content;will-change:transform}
+.q{flex:none;width:min(78vw,560px);background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(26px,3.4vw,44px);display:flex;flex-direction:column;gap:32px;justify-content:space-between;min-height:min(52svh,400px);margin:0;transform-origin:50% 100%}
+.q .mark{font:500 120px/.6 var(--fh);color:var(--y);height:48px}
+.q blockquote{margin:0;font:500 clamp(22px,2.2vw,32px)/1.22 var(--fh);letter-spacing:-.03em}
 .q span{font-size:14px;color:rgba(253,252,249,.6)}
-@media(max-width:860px){.quotes{grid-template-columns:1fr}}
+.q-bar{margin:0 max(5vw,18px);height:2px;background:rgba(17,15,14,.15);border-radius:2px;overflow:hidden}
+.q-bar i{display:block;height:100%;width:0;background:var(--ink)}
+
+/* contato com símbolos de matemática flutuando (canvas 2D) */
+#contato{position:relative;overflow:hidden}
+#contato .wrap{position:relative;z-index:1}
+#sym{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* cena 7: fechamento com o monograma */
+#s7{height:300vh}
+#s7 .cap{text-align:center;left:50%;right:auto;transform:translate(-50%,24px);width:min(90vw,720px)}
+#s7 .cap .cta{justify-content:center}
+#s7 .cap p{margin-inline:auto}
 
 /* contato */
 .ct{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,96px)}
@@ -142,7 +199,8 @@ footer img{height:26px;width:auto}
 .rv.in{opacity:1;transform:none}
 
 @media (prefers-reduced-motion:reduce){
-  #s1,#s2,#s3{height:auto}
+  #s1,#s2,#s3,#s4,#quem,#depo,#s7{height:auto}
+  .reveal span{opacity:1}.schools-track,.q-track{flex-wrap:wrap;white-space:normal;width:auto}#s7 .cap{transform:none!important;left:auto}
   .stage{position:relative;height:auto;min-height:100svh}
   .caps{position:relative;padding:120px 0 80px}
   .cap{position:relative;opacity:1!important;transform:none!important;left:auto;right:auto;margin:0 max(5vw,18px) 64px;top:auto!important;bottom:auto!important}
@@ -180,6 +238,8 @@ html.eb-intro-on .eb-intro-beta{animation-delay:.55s,1.65s}
 <button type="button" class="eb-intro-skip" id="eb-intro-skip">Pular intro</button>
 </div>
 
+<canvas id="world" aria-hidden="true"></canvas>
+
 <header class="hd on-dark" id="hd">
   <a href="#topo" aria-label="Eduardo Borges Matemática, início">
     <img class="logo lc" src="assets/img/logo-eduardo-borges-claro.png" alt="Eduardo Borges Matemática" width="1993" height="443">
@@ -196,7 +256,6 @@ html.eb-intro-on .eb-intro-beta{animation-delay:.55s,1.65s}
 <!-- CENA 1: partículas -->
 <section class="scrolly dark" id="s1" data-tone="dark">
   <div class="stage">
-    <canvas class="gl" id="gl1" aria-hidden="true"></canvas>
     <div class="veil"></div>
     <div class="caps">
       <div class="cap" data-in="0" data-out=".2">
@@ -210,19 +269,62 @@ html.eb-intro-on .eb-intro-beta{animation-delay:.55s,1.65s}
         <h2>Cada aluno parte de um ponto diferente</h2>
         <p>Acompanhar a escola, recuperar a base ou chegar bem preparado ao ENEM: o plano começa nos objetivos de cada um.</p>
       </div>
-      <div class="cap" data-in=".54" data-out=".72">
+      <div class="cap" data-in=".56" data-out="1.2">
         <span class="eq">f(x, y) = sen x · cos y</span>
         <h2>Acompanhamento de perto, do primeiro dia à prova</h2>
         <p>O foco é a evolução real do aluno, não apenas a nota.</p>
       </div>
-      <div class="cap" data-in=".86" data-out="1.2">
-        <span class="kick">Presencial na Savassi e online</span>
-        <h2>Matemática com método</h2>
-        <div class="cta"><a class="btn btn-y" href="#contato">Agende uma conversa</a></div>
-      </div>
     </div>
     <span class="hint" id="hint">Role para ver</span>
     <div class="bar"><i id="bar1"></i></div>
+  </div>
+</section>
+
+<!-- CENA 4: time-lapse do quadro -->
+<section class="scrolly dark" id="s4" data-tone="dark">
+  <div class="stage">
+    <div class="tl-txt">
+      <span class="kick">A evolução</span>
+      <h2>Do quadro em branco ao dia da prova</h2>
+      <div class="step" data-i="0"><h3>Primeira conversa</h3><p>Quadro em branco: o plano começa pelos objetivos do aluno.</p></div>
+      <div class="step" data-i="1"><h3>Recuperar a base</h3><p>Os fundamentos que faltam, um de cada vez.</p></div>
+      <div class="step" data-i="2"><h3>Acompanhar a escola</h3><p>Conteúdo alinhado ao que o colégio está cobrando.</p></div>
+      <div class="step" data-i="3"><h3>Resolver questões</h3><p>Prática constante, com correção de perto.</p></div>
+      <div class="step" data-i="4"><h3>Chegar à prova</h3><p>Preparado para a prova do colégio, o ENEM ou o vestibular.</p></div>
+    </div>
+    <figure class="tl-pic" style="margin:0" aria-label="Professor Eduardo Borges diante do quadro, que vai sendo escrito a giz conforme a página rola">
+      <div class="tl-zoom">
+        <img src="assets/img/quadro-vazio.jpg" alt="" width="720" height="900">
+        <svg viewBox="0 0 720 900" aria-hidden="true">
+          <defs>
+            <filter id="giz" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/>
+              <feGaussianBlur in="d" stdDeviation="2.2" result="g"/>
+              <feColorMatrix in="g" type="matrix" values="1 0 0 0 0  0 .9 0 0 0  0 0 .7 0 0  0 0 0 .55 0" result="glow"/>
+              <feMerge><feMergeNode in="glow"/><feMergeNode in="d"/></feMerge>
+            </filter>
+          </defs>
+          <g filter="url(#giz)" id="tl-chalk">
+            <text data-s="0" data-a="0" data-b=".45" x="138" y="272" font-size="44">f(x) = x²</text>
+            <path data-s="0" data-a=".4" data-b=".55" class="ln" d="M205 505 L205 305 M196 320 L205 305 L214 320"/>
+            <path data-s="0" data-a=".52" data-b=".68" class="ln" d="M112 470 L302 470 M288 461 L302 470 L288 479"/>
+            <path data-s="0" data-a=".66" data-b="1" class="ln hl" d="M148 332 Q205 608 262 332"/>
+            <text data-s="1" data-a="0" data-b=".55" x="86" y="585" font-size="30">x = −b ± √(b² − 4ac)</text>
+            <path data-s="1" data-a=".55" data-b=".75" class="ln" d="M148 603 L300 603"/>
+            <text data-s="1" data-a=".75" data-b="1" x="208" y="640" font-size="34">2a</text>
+            <path data-s="2" data-a="0" data-b=".45" class="ln" d="M592 196 L592 322 L706 322 Z"/>
+            <path data-s="2" data-a=".45" data-b=".55" class="ln" d="M592 304 L610 304 L610 322"/>
+            <text data-s="2" data-a=".55" data-b="1" x="712" y="410" font-size="34" text-anchor="end">a² + b² = c²</text>
+            <text data-s="3" data-a="0" data-b="1" x="712" y="520" font-size="28" text-anchor="end">∫ x dx = x²/2 + C</text>
+            <path data-s="4" data-a="0" data-b=".7" class="ln hl" d="M72 600 C68 500 338 496 332 594 C326 680 76 684 70 606"/>
+            <path data-s="4" data-a=".7" data-b="1" class="ln hl" d="M572 424 L710 424"/>
+          </g>
+          <circle id="tl-tip" r="5" fill="#fff" opacity="0" style="filter:drop-shadow(0 0 6px #FBCB03)"/>
+        </svg>
+      </div>
+      <span class="tl-day" id="tl-day"><b>Etapa 1</b> de 5</span>
+    </figure>
   </div>
 </section>
 
@@ -258,35 +360,32 @@ html.eb-intro-on .eb-intro-beta{animation-delay:.55s,1.65s}
   </div>
 </section>
 
-<!-- QUEM É -->
-<section class="band light" id="quem" data-tone="light">
-  <div class="wrap">
-    <div class="who">
-      <div class="photo rv"><img class="mono" src="assets/img/monograma.png" alt=""><img src="assets/img/eduardo-retrato.png" alt="Professor Eduardo Borges" width="640" height="638" loading="lazy"></div>
-      <div class="txt rv">
-        <span class="kick">Quem é o professor</span>
-        <h2>Eduardo Borges: Matemática com método e acompanhamento de perto</h2>
-        <p>Eduardo dá aulas particulares e acompanhamento em Matemática em Belo Horizonte, presencialmente na Savassi e online.</p>
-        <p>Cada aluno recebe um planejamento a partir dos próprios objetivos, seja acompanhar a escola, recuperar a base ou chegar bem preparado ao ENEM e aos vestibulares. O foco é a evolução do aluno, não apenas as notas.</p>
-        <div><a class="btn btn-k" href="#contato">Agende uma conversa</a></div>
-      </div>
+<!-- CENA 5: quem é -->
+<section class="scrolly light" id="quem" data-tone="light">
+  <div class="stage">
+    <div class="who-pic"><img class="mono" src="assets/img/monograma.png" alt=""><img class="p" src="assets/img/eduardo-retrato.png" alt="Professor Eduardo Borges" width="640" height="638" loading="lazy"></div>
+    <div class="who-txt">
+      <span class="kick">Quem é o professor</span>
+      <p class="reveal" id="reveal"><span>Eduardo</span> <span>dá</span> <span>aulas</span> <span>particulares</span> <span>e</span> <span>acompanhamento</span> <span>em</span> <span>Matemática</span> <span>em</span> <span>Belo</span> <span>Horizonte,</span> <span>na</span> <span>Savassi</span> <span>e</span> <span>online.</span> <span>Cada</span> <span>aluno</span> <span>recebe</span> <span>um</span> <span>planejamento</span> <span>a</span> <span>partir</span> <span>dos</span> <span>próprios</span> <span>objetivos:</span> <span>acompanhar</span> <span>a</span> <span>escola,</span> <span>recuperar</span> <span>a</span> <span>base</span> <span>ou</span> <span>chegar</span> <span>bem</span> <span>preparado</span> <span>ao</span> <span>ENEM.</span> <span>O</span> <span>foco</span> <span>é</span> <span>a</span> <span>evolução</span> <span>do</span> <span>aluno,</span> <span>não</span> <span>apenas</span> <span>as</span> <span>notas.</span></p>
+      <a class="btn btn-k" href="#contato">Agende uma conversa</a>
     </div>
-    <div class="schools rv">
+    <div class="track-wrap">
       <small>Alunos de colégios como</small>
-      <span>Santo Antônio</span><span>Bernoulli</span><span>Loyola</span><span>Santa Doroteia</span><span>Marista Dom Silvério</span><span>Santo Agostinho</span>
+      <div class="schools-track" id="schools"><span>Santo Antônio</span><span>Bernoulli</span><span>Loyola</span><span>Santa Doroteia</span><span>Marista Dom Silvério</span><span>Santo Agostinho</span></div>
     </div>
   </div>
 </section>
 
-<!-- DEPOIMENTOS -->
-<section class="band yel" id="depo" data-tone="yel">
-  <div class="wrap">
-    <h2 class="rv">O que dizem os alunos</h2>
-    <div class="quotes">
-      <figure class="q rv" style="margin:0"><blockquote>“O Eduardo possui um método diferenciado de ensino da matemática.”</blockquote><span>Aluno</span></figure>
-      <figure class="q rv" style="margin:0"><blockquote>“Explica muito bem o conteúdo, é bastante paciente e procura garantir que eu realmente entenda a matéria.”</blockquote><span>Aluno</span></figure>
-      <figure class="q rv" style="margin:0"><blockquote>“A gente consegue sentir que ele se dedica à evolução do aluno, não apenas às notas.”</blockquote><span>Aluno</span></figure>
+<!-- CENA 6: depoimentos -->
+<section class="scrolly yel" id="depo" data-tone="yel">
+  <div class="stage">
+    <div class="head"><h2>O que dizem os alunos</h2><p>Role para passar pelos depoimentos.</p></div>
+    <div class="q-track" id="qtrack">
+      <figure class="q"><div class="mark">“</div><blockquote>O Eduardo possui um método diferenciado de ensino da matemática.</blockquote><span>Aluno</span></figure>
+      <figure class="q"><div class="mark">“</div><blockquote>Explica muito bem o conteúdo, é bastante paciente e procura garantir que eu realmente entenda a matéria.</blockquote><span>Aluno</span></figure>
+      <figure class="q"><div class="mark">“</div><blockquote>A gente consegue sentir que ele se dedica à evolução do aluno, não apenas às notas.</blockquote><span>Aluno</span></figure>
     </div>
+    <div class="q-bar"><i id="qbar"></i></div>
   </div>
 </section>
 
@@ -321,6 +420,20 @@ html.eb-intro-on .eb-intro-beta{animation-delay:.55s,1.65s}
     </form>
   </div>
 </section>
+
+<!-- CENA 7: fechamento com o monograma -->
+<section class="scrolly dark" id="s7" data-tone="dark">
+  <div class="stage">
+    <div class="caps">
+      <div class="cap" id="cap7">
+        <span class="kick">Presencial na Savassi e online</span>
+        <h2>Matemática com método</h2>
+        <p>Rua Alagoas, 1460, Sala 505, Savassi, Belo Horizonte</p>
+        <div class="cta"><a class="btn btn-y" href="https://wa.me/5531998928229">Fale no WhatsApp</a><a class="btn btn-o" href="#topo">Voltar ao início</a></div>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer class="dark" data-tone="dark">
@@ -351,7 +464,6 @@ html.eb-intro-on .eb-intro-beta{animation-delay:.55s,1.65s}
     let cur = secs[0];
     for (const s of secs) { const r = s.getBoundingClientRect(); if (r.top <= h / 2 && r.bottom > h / 2) { cur = s; break; } }
     const t = cur.dataset.tone;
-    hd.style.backgroundColor = getComputedStyle(cur).backgroundColor;
     hd.classList.toggle('on-dark', t === 'dark');
     hd.classList.toggle('on-light', t !== 'dark');
     hd.classList.toggle('on-yel', t === 'yel');
@@ -394,31 +506,51 @@ const seg = (p, a, b) => ease(clamp((p - a) / (b - a)));
 const prog = el => { const r = el.getBoundingClientRect(); const d = r.height - innerHeight; return d > 0 ? clamp(-r.top / d) : 0; };
 const vis = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
 
-/* ---------- CENA 1: partículas -> superfícies -> monograma ---------- */
-const s1 = document.getElementById('s1'), cv1 = document.getElementById('gl1');
-const r1 = new THREE.WebGLRenderer({ canvas: cv1, antialias: true, alpha: true });
-r1.setPixelRatio(Math.min(devicePixelRatio, 2));
-const sc1 = new THREE.Scene();
-const cam1 = new THREE.PerspectiveCamera(45, 1, .1, 100);
+/* ---------- MUNDO: um só sistema de partículas atravessa a página inteira ----------
+   Cada seção tem uma forma; entre seções a forma, a câmera, a cor do fundo e a cor das partículas
+   se misturam pelo scroll, então não existe corte entre "páginas". */
+const cvW = document.getElementById('world');
+const rW = new THREE.WebGLRenderer({ canvas: cvW, antialias: true, alpha: true });
+rW.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scW = new THREE.Scene(), camW = new THREE.PerspectiveCamera(45, 1, .1, 100);
 const G = innerWidth < 700 ? 70 : 96, N = G * G;
-const A = new Float32Array(N * 3), B = new Float32Array(N * 3), C = new Float32Array(N * 3), D = new Float32Array(N * 3);
-const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), dl = new Float32Array(N);
+const mk = () => new Float32Array(N * 3);
+const A = mk(), B = mk(), C = mk(), D = mk(), E = mk(), F = mk(), Gt = mk(), Hs = mk(), I = mk(), J = mk();
+const pos = mk(), col = mk(), dl = new Float32Array(N), rnd = new Float32Array(N * 3);
 const cy = new THREE.Color('#FBCB03'), cw = new THREE.Color('#FDFCF9');
+const golden = Math.PI * (3 - Math.sqrt(5));
 for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
   const k = i * G + j, u = i / (G - 1) * 2 - 1, w = j / (G - 1) * 2 - 1, o = k * 3;
-  A[o] = (Math.random() - .5) * 14; A[o + 1] = (Math.random() - .5) * 9; A[o + 2] = (Math.random() - .5) * 10;
+  const r1 = Math.random(), r2 = Math.random(), r3 = Math.random(); rnd[o] = r1; rnd[o + 1] = r2; rnd[o + 2] = r3;
+  // A: poeira solta
+  A[o] = (r1 - .5) * 14; A[o + 1] = (r2 - .5) * 9; A[o + 2] = (r3 - .5) * 10;
+  // B: paraboloide  C: onda
   B[o] = u * 3.2; B[o + 2] = w * 3.2; B[o + 1] = (u * u + w * w) * 1.5 - 1.6;
   C[o] = u * 3.4; C[o + 2] = w * 3.4; C[o + 1] = Math.sin(u * Math.PI * 1.6) * Math.cos(w * Math.PI * 1.3) * .8;
-  const c = Math.random() < .82 ? cy : cw; col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b;
-  dl[k] = Math.random() * .35;
+  // E: campo de giz ao fundo (quadro)
+  E[o] = (r1 - .5) * 22; E[o + 1] = (r2 - .5) * 13; E[o + 2] = -3 - r3 * 8;
+  // F: parábola gigante (método)
+  const t = u * 3.6; F[o] = t; F[o + 1] = t * t * .3 - 1.9 + (r2 - .5) * .12; F[o + 2] = w * 1.1;
+  // Gt: anel em volta dos cartões (formatos)
+  const th = (i / G) * Math.PI * 2 + r3 * .08, ph = (j / G) * Math.PI * 2, R = 4.4 + Math.cos(ph) * .35;
+  Gt[o] = Math.cos(th) * R; Gt[o + 2] = Math.sin(th) * R; Gt[o + 1] = Math.sin(ph) * .35 - .3;
+  // Hs: esfera (quem é)
+  const yy = 1 - (k / (N - 1)) * 2, rad = Math.sqrt(1 - yy * yy), a2 = k * golden;
+  Hs[o] = Math.cos(a2) * rad * 3.1; Hs[o + 1] = yy * 3.1; Hs[o + 2] = Math.sin(a2) * rad * 3.1;
+  // I: fita que corre de lado (depoimentos); x é deslocado no frame
+  I[o] = u * 16; I[o + 1] = Math.sin(u * 7 + w * 2) * .5 + w * 1.4 - .4; I[o + 2] = w * 2.2 - 1;
+  // J: poeira mais aberta (contato)
+  J[o] = (r1 - .5) * 20; J[o + 1] = (r2 - .5) * 12; J[o + 2] = (r3 - .5) * 8 - 2;
+  const c = r1 < .82 ? cy : cw; col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b;
+  dl[k] = r2 * .35;
 }
-D.set(B);
-const geo1 = new THREE.BufferGeometry();
-geo1.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-geo1.setAttribute('color', new THREE.BufferAttribute(col, 3));
+D.set(Hs);
+const geoW = new THREE.BufferGeometry();
+geoW.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geoW.setAttribute('color', new THREE.BufferAttribute(col, 3));
 const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.45, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-const mat1 = new THREE.PointsMaterial({ size: innerWidth < 700 ? .06 : .05, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .85 });
-const pts = new THREE.Points(geo1, mat1); sc1.add(pts);
+const matW = new THREE.PointsMaterial({ size: innerWidth < 700 ? .06 : .05, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, opacity: .9 });
+const ptsW = new THREE.Points(geoW, matW); scW.add(ptsW);
 
 // pontos do monograma ΣB, amostrados do PNG
 const mono = new Image();
@@ -430,33 +562,98 @@ mono.onload = () => {
   const n = hits.length / 2; if (!n) return;
   for (let k = 0; k < N; k++) {
     const h = Math.floor(Math.random() * n) * 2, o = k * 3;
-    D[o] = (hits[h] / S - .5) * 4.2 + (Math.random() - .5) * .03;
-    D[o + 1] = -(hits[h + 1] / S - .5) * 4.2 + (innerWidth < 700 ? 1.1 : .55) + (Math.random() - .5) * .03;
+    D[o] = (hits[h] / S - .5) * 3.9 + (Math.random() - .5) * .03;
+    D[o + 1] = -(hits[h + 1] / S - .5) * 3.9 + (innerWidth < 700 ? 2.4 : .8) + (Math.random() - .5) * .03;
     D[o + 2] = (Math.random() - .5) * .25;
   }
 };
 mono.src = 'assets/img/monograma.png';
 
-const caps1 = [...s1.querySelectorAll('.cap')], bar1 = document.getElementById('bar1'), hint = document.getElementById('hint');
-let p1 = RM ? .2 : 0, t0 = performance.now(), last = t0, k9 = .09, k12 = .12;
-function frame1(now) {
-  const target = RM ? .2 : prog(s1);
-  p1 += (target - p1) * k9;
-  const e1 = seg(p1, .04, .3), e2 = seg(p1, .46, .62), e3 = seg(p1, .7, .9), time = (now - t0) / 1000;
+const TONE = { dark: [17, 15, 14], light: [253, 252, 249], yel: [251, 203, 3] };
+const fitR = base => Math.max(base, 4.2 / (Math.tan(Math.PI / 8) * camW.aspect));
+// forma, câmera e opacidade de cada seção; p = progresso dentro da seção
+const SCN = {
+  s1: { shape: (p, out) => { const e1 = seg(p, .04, .4), e2 = seg(p, .55, .8); chain(out, [[A, 1], [B, e1], [C, e2]]); },
+        cam: p => ({ a: .6 + p * 2.4, el: 3.6, r: fitR(9), ly: -.2 }), op: .9 },
+  s4: { shape: (p, out) => chain(out, [[E, 1]]), cam: p => ({ a: 3.0 + p * .3, el: 1.2, r: fitR(11), ly: 0 }), op: .45 },
+  s2: { shape: (p, out) => chain(out, [[F, 1]]), cam: p => ({ a: 6.28 - .35 + p * .7, el: .6, r: fitR(10), ly: -.4 }), op: .55 },
+  s3: { shape: (p, out) => chain(out, [[Gt, 1]]), cam: p => ({ a: 6.28 + p * 1.2, el: 2.4, r: fitR(10), ly: -.2 }), op: .8 },
+  quem: { shape: (p, out) => chain(out, [[Hs, 1]]), cam: p => ({ a: 6.28 + 1.2 + p * 1.4, el: .8, r: fitR(10), ly: 0 }), op: .35 },
+  depo: { shape: (p, out) => chain(out, [[I, 1]], p), cam: p => ({ a: 6.28 * 2 - .2, el: .3, r: fitR(9), ly: 0 }), op: .55 },
+  contato: { shape: (p, out) => chain(out, [[J, 1]]), cam: p => ({ a: 6.28 * 2 + p * .4, el: .6, r: fitR(11), ly: 0 }), op: .35 },
+  s7: { shape: (p, out) => { const e = seg(p, .05, .6); chain(out, [[J, 1], [D, e]]); },
+        cam: p => { const e = seg(p, .05, .6); return { a: 6.28 * 2 + .4 * (1 - e), el: .8 * (1 - e) + .3, r: fitR(11) * (1 - e) + Math.max(8, 2.9 / (Math.tan(Math.PI / 8) * camW.aspect)) * e, ly: -.2 + e * .3 }; }, op: .95 }
+};
+let tNow = 0;
+// encadeia formas com atraso por partícula (o morph não acontece todo de uma vez)
+function chain(out, steps, shiftP) {
   for (let k = 0; k < N; k++) {
     const o = k * 3, dk = dl[k];
-    const a = clamp(e1 * 1.35 - dk), b = clamp(e2 * 1.35 - dk), c = clamp(e3 * 1.35 - dk);
-    for (let q = 0; q < 3; q++) { let v = A[o + q] + (B[o + q] - A[o + q]) * a; v += (C[o + q] - v) * b; v += (D[o + q] - v) * c; pos[o + q] = v; }
-    if (e3 < 1) pos[o + 1] += Math.sin(time * .8 + k * .013) * .02 * (1 - e3);
+    for (let q = 0; q < 3; q++) {
+      let v = steps[0][0][o + q];
+      if (steps[0][0] === I && q === 0) v = ((v + 16 - (shiftP || 0) * 26 - tNow * .25) % 32 + 32) % 32 - 16;
+      for (let s = 1; s < steps.length; s++) { const c = clamp(steps[s][1] * 1.35 - dk); v += (steps[s][0][o + q] - v) * c; }
+      out[o + q] = v;
+    }
   }
-  geo1.attributes.position.needsUpdate = true;
-  const ang = .6 + p1 * 2.4 + time * .03 * (1 - e3);
-  const fitL = Math.max(8, 2.9 / (Math.tan(Math.PI / 8) * cam1.aspect)), fitS = Math.max(9, 4.2 / (Math.tan(Math.PI / 8) * cam1.aspect));
-  const r = fitS + (fitL - fitS) * e3, el = 3.6 * (1 - e3);
-  const sa = Math.sin(ang) * (1 - e3), ca = Math.cos(ang) * (1 - e3) + e3;
-  cam1.position.set(sa * r, el + .3, ca * r);
-  cam1.lookAt(0, -.2 + e3 * .3, 0);
-  r1.render(sc1, cam1);
+}
+const ORDER = ['s1', 's4', 's2', 's3', 'quem', 'depo', 'contato', 's7'].map(id => ({ id, el: document.getElementById(id) }));
+ORDER.forEach(o => { o.tone = TONE[o.el.dataset.tone] || TONE.dark; o.stage = o.el.querySelector('.stage') || o.el.querySelector('.wrap'); });
+const bufA = mk(), bufB = mk();
+const inkC = new THREE.Color('#2a2210'), whiteC = new THREE.Color('#ffffff'), tmpC = new THREE.Color();
+const hdEl = document.getElementById('hd');
+const camPose = (c) => [Math.sin(c.a) * c.r, c.el + .3, Math.cos(c.a) * c.r, c.ly];
+function frameWorld(now) {
+  tNow = (now - t0) / 1000;
+  const H = innerHeight;
+  // seção atual i (topo já passou) e a próxima entrando por baixo
+  let i = 0;
+  for (let k = 0; k < ORDER.length; k++) if (ORDER[k].el.getBoundingClientRect().top <= 1) i = k;
+  const cur = ORDER[i], nxt = ORDER[Math.min(i + 1, ORDER.length - 1)];
+  const nt = nxt === cur ? 0 : ease(clamp(1 - nxt.el.getBoundingClientRect().top / H));
+  const pc = RM ? .5 : prog(cur.el);
+  // forma
+  SCN[cur.id].shape(pc, bufA);
+  if (nt > 0) {
+    SCN[nxt.id].shape(0, bufB);
+    for (let k = 0; k < N; k++) { const o = k * 3, c = clamp(nt * 1.35 - dl[k]); pos[o] = bufA[o] + (bufB[o] - bufA[o]) * c; pos[o + 1] = bufA[o + 1] + (bufB[o + 1] - bufA[o + 1]) * c; pos[o + 2] = bufA[o + 2] + (bufB[o + 2] - bufA[o + 2]) * c; }
+  } else pos.set(bufA);
+  for (let k = 0; k < N; k++) pos[k * 3 + 1] += Math.sin(tNow * .8 + k * .013) * .02;
+  geoW.attributes.position.needsUpdate = true;
+  // câmera
+  const ca = camPose(SCN[cur.id].cam(pc)), cb = camPose(SCN[nxt.id].cam(0));
+  const L = (x, y) => x + (y - x) * nt;
+  camW.position.set(L(ca[0], cb[0]), L(ca[1], cb[1]), L(ca[2], cb[2]));
+  camW.lookAt(0, L(ca[3], cb[3]), 0);
+  // fundo e cor das partículas
+  const ntc = ease(clamp((nt - .25) / .5)); // a cor vira rápido no meio, sem ficar cinza por muito tempo
+  const bg = cur.tone.map((v, j) => Math.round(v + (nxt.tone[j] - v) * ntc));
+  const bgCss = `rgb(${bg[0]},${bg[1]},${bg[2]})`;
+  document.body.style.backgroundColor = bgCss; hdEl.style.backgroundColor = bgCss;
+  const lum = (bg[0] * .299 + bg[1] * .587 + bg[2] * .114) / 255;
+  matW.color.copy(tmpC.copy(whiteC).lerp(inkC, clamp((lum - .3) / .4)));
+  matW.opacity = L(SCN[cur.id].op, SCN[nxt.id].op);
+  // no fim da página o mundo sobe junto com o fechamento, para o rodapé entrar sem cobrir o ΣB
+  const endR = ORDER[ORDER.length - 1].el.getBoundingClientRect();
+  cvW.style.transform = `translateY(${Math.min(0, endR.bottom - H)}px)`;
+  rW.render(scW, camW);
+  // conteúdo de cada seção entra e sai em dissolve, sem corte
+  for (const o of ORDER) {
+    if (!o.stage) continue;
+    const r = o.el.getBoundingClientRect();
+    const fin = o === ORDER[0] ? 1 : clamp(1 - (r.top - H * .15) / (H * .55));
+    const fout = o === ORDER[ORDER.length - 1] ? 1 : clamp((r.bottom - H * .3) / (H * .55));
+    const op = RM ? 1 : Math.min(fin, fout);
+    o.stage.style.opacity = op;
+    o.stage.style.transform = RM || op === 1 ? '' : `translateY(${(1 - fin) * 30 - (1 - fout) * 30}px)`;
+  }
+}
+
+const s1 = document.getElementById('s1');
+const caps1 = [...s1.querySelectorAll('.cap')], bar1 = document.getElementById('bar1'), hint = document.getElementById('hint');
+let p1 = 0, t0 = performance.now(), last = t0, k9 = .09, k12 = .12;
+function frame1() {
+  p1 += ((RM ? .2 : prog(s1)) - p1) * k9;
   caps1.forEach(cp => {
     const a = +cp.dataset.in, b = +cp.dataset.out;
     const o = Math.min(clamp((p1 - a) / .04 + (a === 0 ? 1 : 0)), clamp((b - p1) / .04));
@@ -577,16 +774,96 @@ function frame3(now) {
   dots.forEach((d, i) => d.classList.toggle('on', i === snap));
 }
 
+/* ---------- CENA 4: o quadro sendo escrito a giz pelo scroll ---------- */
+const s4 = document.getElementById('s4');
+const tlSteps = [...s4.querySelectorAll('.step')], tlDay = document.getElementById('tl-day');
+const tlZoom = s4.querySelector('.tl-zoom'), tip = document.getElementById('tl-tip');
+const svgNS = 'http://www.w3.org/2000/svg', chalkG = document.getElementById('tl-chalk');
+const marks = [...chalkG.children].map((el, i) => {
+  const m = { el, s: +el.dataset.s, a: +el.dataset.a, b: +el.dataset.b, text: el.tagName === 'text' };
+  if (m.text) {
+    const cp = document.createElementNS(svgNS, 'clipPath'); cp.id = 'tlc' + i;
+    m.rect = document.createElementNS(svgNS, 'rect'); cp.appendChild(m.rect);
+    chalkG.parentNode.querySelector('defs').appendChild(cp);
+    el.setAttribute('clip-path', `url(#tlc${i})`);
+  } else { m.len = el.getTotalLength(); el.style.strokeDasharray = m.len; }
+  return m;
+});
+let p4 = 0, lastStep = -1;
+function frame4() {
+  p4 += ((RM ? 1 : prog(s4)) - p4) * k12;
+  const f = clamp((p4 - .03) / .9) * 5; // 0..5, uma etapa por unidade
+  let tipAt = null;
+  for (const m of marks) {
+    const t = RM ? 1 : clamp((f - m.s - m.a) / (m.b - m.a));
+    if (m.text) {
+      const bb = m.el.getBBox();
+      m.rect.setAttribute('x', bb.x - 4); m.rect.setAttribute('y', bb.y - 10);
+      m.rect.setAttribute('width', (bb.width + 8) * t); m.rect.setAttribute('height', bb.height + 20);
+      if (t > 0 && t < 1) tipAt = [bb.x + bb.width * t, bb.y + bb.height * .62];
+    } else {
+      m.el.style.strokeDashoffset = m.len * (1 - t);
+      if (t > 0 && t < 1) { const pt = m.el.getPointAtLength(m.len * t); tipAt = [pt.x, pt.y]; }
+    }
+  }
+  if (tipAt) { tip.setAttribute('cx', tipAt[0]); tip.setAttribute('cy', tipAt[1]); }
+  tip.setAttribute('opacity', tipAt ? 1 : 0);
+  tlZoom.style.transform = `scale(${1.1 - p4 * .1})`;
+  const st = Math.min(4, Math.floor(f));
+  if (st !== lastStep) { lastStep = st; tlSteps.forEach((el, i) => el.classList.toggle('on', RM || i === st)); tlDay.innerHTML = `<b>Etapa ${st + 1}</b> de 5`; }
+}
+
+/* ---------- CENA 5: palavras acendem + colégios andam de lado ---------- */
+const s5 = document.getElementById('quem'), words5 = [...document.querySelectorAll('#reveal span')];
+const sch = document.getElementById('schools'), schS = [...sch.children], whoImg = s5.querySelector('.who-pic img.p');
+let p5 = 0, lit5 = -1;
+function frame5() {
+  p5 += ((RM ? 1 : prog(s5)) - p5) * k12;
+  const n = Math.round(seg(p5, .02, .7) * words5.length);
+  if (n !== lit5) { lit5 = n; words5.forEach((w, i) => w.classList.toggle('lit', RM || i < n)); }
+  const max = Math.max(0, sch.scrollWidth - sch.parentNode.clientWidth + 40);
+  sch.style.transform = RM ? 'none' : `translateX(${-p5 * max}px)`;
+  const mid = innerWidth / 2;
+  schS.forEach(el => { const r = el.getBoundingClientRect(); el.classList.toggle('on', r.left < mid && r.right > mid * .6); });
+  whoImg.style.transform = `translateY(${(1 - p5) * 6}%) scale(${1.04 - p5 * .04})`;
+}
+
+/* ---------- CENA 6: depoimentos andando de lado (translateX = -p x (trilha - tela)) ---------- */
+const s6 = document.getElementById('depo'), qt = document.getElementById('qtrack'), qbar = document.getElementById('qbar'), qs = [...qt.children];
+let p6 = 0;
+function frame6() {
+  p6 += ((RM ? 0 : prog(s6)) - p6) * k12;
+  const e = seg(p6, .06, .94), max = Math.max(0, qt.scrollWidth - innerWidth);
+  qt.style.transform = `translateX(${-e * max}px)`;
+  qbar.style.width = (e * 100) + '%';
+  const c = innerWidth / 2;
+  qs.forEach(q => { const r = q.getBoundingClientRect(), d = clamp(Math.abs(r.left + r.width / 2 - c) / innerWidth); q.style.transform = `scale(${1 - d * .08}) rotate(${(r.left + r.width / 2 - c) / innerWidth * 2}deg)`; });
+}
+
+/* ---------- CENA 7: fechamento (o ΣB é formado pelo mundo de partículas) ---------- */
+const s7 = document.getElementById('s7'), cap7 = document.getElementById('cap7');
+let p7 = 0;
+function frame7() {
+  p7 += ((RM ? 1 : prog(s7)) - p7) * k9;
+  const o = RM ? 1 : seg(p7, .58, .72);
+  cap7.style.opacity = o; cap7.style.transform = `translate(-50%, ${(1 - o) * 24}px)`; cap7.classList.toggle('on', o > .5);
+}
+
 /* ---------- loop único ---------- */
 function size(r, cam, el) { const w = el.clientWidth, h = el.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-const resize = () => { size(r1, cam1, cv1); size(r3, cam3, cv3); };
+const resize = () => { size(rW, camW, cvW); size(r3, cam3, cv3); };
 addEventListener('resize', resize); resize();
 function loop(now) {
   const dt = Math.min((now - last) / 16.67, 6); last = now;
   k9 = 1 - Math.pow(1 - .09, dt); k12 = 1 - Math.pow(1 - .12, dt);
-  if (vis(s1)) frame1(now);
+  frameWorld(now);
+  if (vis(s1)) frame1();
   if (vis(s2)) frame2();
   if (vis(s3)) frame3(now);
+  if (vis(s4)) frame4();
+  if (vis(s5)) frame5();
+  if (vis(s6)) frame6();
+  if (vis(s7)) frame7();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
